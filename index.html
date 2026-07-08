@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F08019">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Azkar Ads Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--orange:#F08019;--navy:#2C3A56;--paper:#FAF8F4;--dark:#1a1a2e;--card:#16213e;--green:#00c853;--red:#ff1744;--gray:#8892b0}
+body{font-family:'Montserrat',sans-serif;background:var(--dark);color:#fff;min-height:100vh;padding-bottom:80px}
+.header{background:linear-gradient(135deg,var(--navy),var(--dark));padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;border-bottom:2px solid var(--orange)}
+.header .logo{width:36px;height:36px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:var(--navy)}
+.header h1{font-size:16px;font-weight:800}
+.header .status{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700}
+.header .status.learning{background:rgba(240,128,25,.15);color:var(--orange)}
+.header .status.active{background:rgba(0,200,83,.15);color:var(--green)}
+.update-bar{background:var(--card);padding:8px 20px;font-size:11px;color:var(--gray);display:flex;justify-content:space-between;align-items:center}
+.update-bar button{background:var(--orange);color:#fff;border:none;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px}
+.metric{background:var(--card);border-radius:16px;padding:16px;position:relative;overflow:hidden}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.metric.or::before{background:var(--orange)}
+.metric.gr::before{background:var(--green)}
+.metric.bl::before{background:#2196f3}
+.metric.pu::before{background:#9c27b0}
+.metric label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);font-weight:700}
+.metric .value{font-size:28px;font-weight:900;margin:4px 0}
+.metric .sub{font-size:11px;color:var(--gray)}
+.section-title{padding:20px 20px 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--orange)}
+.chart-container{background:var(--card);border-radius:16px;margin:0 20px 12px;padding:16px;min-height:160px}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px}
+.bar-chart .bar{flex:1;background:linear-gradient(to top,var(--orange),#ff9800);border-radius:6px 6px 0 0;min-height:4px;position:relative;transition:height .6s ease}
+.bar-chart .bar span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--gray);white-space:nowrap}
+.bar-chart .bar .val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;color:#fff}
+.promo-card{background:linear-gradient(135deg,var(--orange),#ff6f00);border-radius:16px;margin:0 20px 12px;padding:20px;color:#fff}
+.promo-card h3{font-size:14px;font-weight:800;margin-bottom:4px}
+.promo-card p{font-size:12px;opacity:.9}
+.promo-card .amount{font-size:32px;font-weight:900;margin:8px 0}
+.promo-bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:8px;overflow:hidden}
+.promo-bar .fill{height:100%;background:#fff;border-radius:4px;transition:width 1s ease}
+.loc-item{background:var(--card);border-radius:12px;padding:12px 16px;margin:0 20px 8px;display:flex;justify-content:space-between;align-items:center}
+.loc-item .name{font-size:13px;font-weight:700}
+.loc-item .data{text-align:right}
+.loc-item .data .num{font-size:16px;font-weight:800;color:var(--orange)}
+.loc-item .data .lbl{font-size:9px;color:var(--gray)}
+.empty{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty .icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.6}
+.info-card{background:var(--card);border-radius:16px;margin:12px 20px;padding:16px}
+.info-card .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.info-card .row:last-child{border:none}
+.info-card .row .k{color:var(--gray)}
+.info-card .row .v{font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid rgba(255,255,255,.1);display:flex;padding:8px 0;z-index:10}
+.nav a{flex:1;text-align:center;padding:8px;text-decoration:none;color:var(--gray);font-size:10px;font-weight:700;cursor:pointer}
+.nav a.active{color:var(--orange)}
+.nav a .ic{font-size:20px;display:block;margin-bottom:2px}
+.tab{display:none}.tab.active{display:block}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">A</div>
+  <div>
+    <h1>Azkar Ads</h1>
+    <div style="font-size:10px;color:var(--gray)">Captacion Pros Bilbao</div>
+  </div>
+  <div class="status learning" id="st">Aprendizaje</div>
+</div>
+<div class="update-bar">
+  <span id="lu">Sin datos aun - recien creada</span>
+  <button onclick="refresh()">Actualizar</button>
+</div>
+
+<div class="tab active" id="tab-dash">
+  <div class="metrics">
+    <div class="metric or">
+      <label>Impresiones</label>
+      <div class="value" id="tImp">0</div>
+      <div class="sub">Hoy: <span id="dImp">0</span></div>
+    </div>
+    <div class="metric gr">
+      <label>Clics</label>
+      <div class="value" id="tClk">0</div>
+      <div class="sub">CTR: <span id="tCtr">0%</span></div>
+    </div>
+    <div class="metric bl">
+      <label>Gasto total</label>
+      <div class="value" id="tCst">0,00&#8364;</div>
+      <div class="sub">Hoy: <span id="dCst">0,00&#8364;</span></div>
+    </div>
+    <div class="metric pu">
+      <label>Conversiones</label>
+      <div class="value" id="tCnv">0</div>
+      <div class="sub">Altas de pro</div>
+    </div>
+  </div>
+
+  <div class="promo-card">
+    <h3>Credito promocional</h3>
+    <p>Gasta 400&#8364; y Google te regala otros 400&#8364;</p>
+    <div class="amount" id="prAmt">0,00&#8364; / 400&#8364;</div>
+    <div class="promo-bar"><div class="fill" id="prBar" style="width:0%"></div></div>
+    <p style="margin-top:8px;font-size:11px">Limite: 6 septiembre 2026</p>
+  </div>
+
+  <div class="section-title">Ultimos 7 dias</div>
+  <div class="chart-container">
+    <div class="bar-chart" id="wkChart">
+      <div class="empty" style="width:100%">
+        <div class="icon">&#128202;</div>
+        <p>La campana acaba de empezar.<br>Los datos apareceran en 24-48h.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab" id="tab-zones">
+  <div class="section-title">Rendimiento por zona</div>
+  <div id="locList">
+    <div class="empty">
+      <div class="icon">&#128205;</div>
+      <p>Aun no hay datos por zona.<br>Apareceran cuando la campana empiece a servir anuncios.</p>
+    </div>
+  </div>
+</div>
+
+<div class="tab" id="tab-info">
+  <div class="section-title">Configuracion de la campana</div>
+  <div class="info-card">
+    <div class="row"><span class="k">Nombre</span><span class="v">Captacion Pros Bilbao</span></div>
+    <div class="row"><span class="k">Tipo</span><span class="v">Performance Max</span></div>
+    <div class="row"><span class="k">Cuenta</span><span class="v">557-913-4101</span></div>
+    <div class="row"><span class="k">Presupuesto</span><span class="v">5,00&#8364;/dia</span></div>
+    <div class="row"><span class="k">Ubicacion</span><span class="v">Gran Bilbao</span></div>
+    <div class="row"><span class="k">Idioma</span><span class="v">Espanol</span></div>
+    <div class="row"><span class="k">Inicio</span><span class="v">8 julio 2026</span></div>
+    <div class="row"><span class="k">Puja</span><span class="v">Maximizar conversiones</span></div>
+    <div class="row"><span class="k">Destino</span><span class="v">azkarservicios.es/trabaja-con-nosotros/</span></div>
+    <div class="row"><span class="k">Promo</span><span class="v">Gasta 400&#8364; = 400&#8364; gratis</span></div>
+  </div>
+  <div class="section-title">Coste estimado por clic</div>
+  <div class="info-card">
+    <div class="row"><span class="k">Display/YouTube/Gmail</span><span class="v">0,05&#8364; - 0,30&#8364;</span></div>
+    <div class="row"><span class="k">Search</span><span class="v">0,30&#8364; - 0,80&#8364;</span></div>
+    <div class="row"><span class="k">Clics estimados/dia</span><span class="v">15 - 100</span></div>
+  </div>
+  <div class="section-title">Como funciona</div>
+  <div class="info-card">
+    <div class="row" style="display:block;border:none;padding:12px 0">
+      <p style="font-size:12px;line-height:1.6;color:var(--gray)">
+        Este dashboard se actualiza cuando introduces los datos manualmente desde Google Ads.
+        En el futuro se puede conectar automaticamente con un Google Ads Script.
+        <br><br>
+        <strong style="color:#fff">Fase de aprendizaje:</strong> Google esta aprendiendo quien es tu publico ideal.
+        Los primeros 7-14 dias el rendimiento puede fluctuar. Es normal.
+      </p>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <a class="active" onclick="showTab('dash',this)"><span class="ic">&#128200;</span>Dashboard</a>
+  <a onclick="showTab('zones',this)"><span class="ic">&#128205;</span>Zonas</a>
+  <a onclick="showTab('info',this)"><span class="ic">&#9881;</span>Info</a>
+</nav>
+
+<script>
+var D={today:{imp:0,clk:0,cst:0,cnv:0},total:{imp:0,clk:0,cst:0,cnv:0},daily:[],locs:[]};
+
+function showTab(n,el){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.nav a').forEach(function(a){a.classList.remove('active')});
+  document.getElementById('tab-'+n).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+function fm(n){return n.toFixed(2).replace('.',',')+'€'}
+
+function render(){
+  var t=D.total,d=D.today;
+  document.getElementById('tImp').textContent=t.imp.toLocaleString('es-ES');
+  document.getElementById('tClk').textContent=t.clk.toLocaleString('es-ES');
+  document.getElementById('tCst').textContent=fm(t.cst);
+  document.getElementById('tCnv').textContent=t.cnv;
+  document.getElementById('dImp').textContent=d.imp.toLocaleString('es-ES');
+  document.getElementById('dCst').textContent=fm(d.cst);
+  document.getElementById('tCtr').textContent=t.imp>0?((t.clk/t.imp)*100).toFixed(1)+'%':'0%';
+  var pct=Math.min(100,(t.cst/400)*100);
+  document.getElementById('prAmt').textContent=fm(t.cst)+' / 400€';
+  document.getElementById('prBar').style.width=pct+'%';
+  if(D.daily.length>0){
+    var c=document.getElementById('wkChart'),mx=Math.max.apply(null,D.daily.map(function(x){return x.imp}))||1;
+    c.innerHTML=D.daily.slice(-7).map(function(x){
+      var h=Math.max(4,(x.imp/mx)*100);
+      var day=new Date(x.date).toLocaleDateString('es-ES',{weekday:'short'});
+      return '<div class="bar" style="height:'+h+'%"><div class="val">'+x.imp+'</div><span>'+day+'</span></div>';
+    }).join('');
+  }
+  if(D.locs.length>0){
+    document.getElementById('locList').innerHTML=D.locs.map(function(l){
+      return '<div class="loc-item"><div class="name">'+l.name+'</div><div class="data"><div class="num">'+l.imp+'</div><div class="lbl">impresiones</div></div></div>';
+    }).join('');
+  }
+}
+
+function refresh(){
+  var s=localStorage.getItem('azkar_ads');
+  if(s){D=JSON.parse(s);render();document.getElementById('lu').textContent='Datos cargados';}
+  else{document.getElementById('lu').textContent='Sin datos - introduce desde Google Ads';}
+}
+
+function updateData(data){
+  D=data;
+  localStorage.setItem('azkar_ads',JSON.stringify(D));
+  render();
+  document.getElementById('lu').textContent='Actualizado: '+new Date().toLocaleString('es-ES');
+}
+
+refresh();
+</script>
+</body>
+</html>
